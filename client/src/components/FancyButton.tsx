@@ -61,19 +61,16 @@ export function FancyButton({
     primary: `
       bg-gradient-to-r from-purple-600 via-pink-600 to-purple-600
       hover:from-purple-500 hover:via-pink-500 hover:to-purple-500
-      shadow-glow-purple hover:shadow-glow-purple-lg
       disabled:from-gray-700 disabled:to-gray-700
     `,
     secondary: `
       bg-gradient-to-r from-indigo-600 via-blue-600 to-indigo-600
       hover:from-indigo-500 hover:via-blue-500 hover:to-indigo-500
-      shadow-glow-purple hover:shadow-glow-purple-lg
       disabled:from-gray-700 disabled:to-gray-700
     `,
     danger: `
       bg-gradient-to-r from-red-600 via-pink-600 to-red-600
       hover:from-red-500 hover:via-pink-500 hover:to-red-500
-      shadow-glow-pink hover:shadow-neon-pink
       disabled:from-gray-700 disabled:to-gray-700
     `,
   };
@@ -85,68 +82,85 @@ export function FancyButton({
     xl: 'px-8 py-5 text-xl rounded-xl min-h-[52px]',
   };
 
-  return (
-    <button
-      ref={buttonRef}
-      type={type}
-      onClick={handleClick}
-      disabled={disabled || loading}
-      aria-label={ariaLabel}
-      aria-busy={loading}
-      className={`
-        relative overflow-hidden
-        ${fullWidth ? 'w-full' : 'inline-flex'}
-        items-center justify-center
-        font-bold text-white
-        transition-all duration-300 ease-out
-        transform hover:scale-105 active:scale-95
-        disabled:scale-100 disabled:cursor-not-allowed disabled:opacity-50
-        shadow-depth-md hover:shadow-depth-lg active:shadow-depth-sm
-        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900
-        gpu-accelerated
-        ${variantClasses[variant]}
-        ${sizeClasses[size]}
-        ${loading ? 'btn-loading' : ''}
-        ${className}
-      `.trim().replace(/\s+/g, ' ')}
-      style={{
-        backgroundSize: '200% 200%',
-        animation: 'gradient-shift 3s ease infinite',
-      }}
-    >
-      {/* Shimmer overlay */}
-      <div
-        className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none"
-        style={{ transform: 'translateX(-200%)' }}
-      />
+  const isDisabled = disabled || loading;
 
-      {/* Ripple effects */}
-      {ripples.map(ripple => (
-        <span
-          key={ripple.id}
-          className="ripple"
+  return (
+    <div className={`relative ${fullWidth ? 'w-full' : 'inline-block'} group`}>
+      {/* Animated glow border - hidden when disabled */}
+      {!isDisabled && (
+        <div
+          className="absolute -inset-0.5 bg-gradient-to-r from-purple-600 via-pink-600 to-purple-600 rounded-xl blur opacity-60 group-hover:opacity-100 transition duration-300"
           style={{
-            left: ripple.x,
-            top: ripple.y,
-            width: '20px',
-            height: '20px',
-            marginLeft: '-10px',
-            marginTop: '-10px',
+            backgroundSize: '200% 200%',
+            animation: 'gradient-shift 3s ease infinite',
           }}
         />
-      ))}
-
-      {/* Loading spinner */}
-      {loading && (
-        <div className="absolute inset-0 flex items-center justify-center bg-inherit rounded-inherit">
-          <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-        </div>
       )}
 
-      {/* Button content */}
-      <span className={`relative z-10 flex items-center gap-2 ${loading ? 'opacity-0' : 'opacity-100'}`}>
-        {children}
-      </span>
-    </button>
+      <button
+        ref={buttonRef}
+        type={type}
+        onClick={handleClick}
+        disabled={isDisabled}
+        aria-label={ariaLabel}
+        aria-busy={loading}
+        className={`
+          relative overflow-hidden
+          w-full
+          items-center justify-center
+          font-bold
+          transition-all duration-300 ease-out
+          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900
+          gpu-accelerated
+          ${sizeClasses[size]}
+          ${loading ? 'btn-loading' : ''}
+          ${className}
+          ${isDisabled
+            ? 'bg-gray-700 text-gray-400 cursor-not-allowed border border-gray-600'
+            : `${variantClasses[variant]} text-white transform group-hover:scale-[1.02] active:scale-[0.98]`
+          }
+        `.trim().replace(/\s+/g, ' ')}
+        style={isDisabled ? {} : {
+          backgroundSize: '200% 200%',
+          animation: 'gradient-shift 3s ease infinite',
+        }}
+      >
+        {/* Shimmer overlay */}
+        <div
+          className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+          style={{
+            animation: 'shimmer 2s infinite',
+          }}
+        />
+
+        {/* Ripple effects */}
+        {ripples.map(ripple => (
+          <span
+            key={ripple.id}
+            className="ripple"
+            style={{
+              left: ripple.x,
+              top: ripple.y,
+              width: '20px',
+              height: '20px',
+              marginLeft: '-10px',
+              marginTop: '-10px',
+            }}
+          />
+        ))}
+
+        {/* Loading spinner */}
+        {loading && (
+          <div className="absolute inset-0 flex items-center justify-center bg-inherit rounded-inherit">
+            <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+          </div>
+        )}
+
+        {/* Button content */}
+        <span className={`relative z-10 flex items-center justify-center gap-2 ${loading ? 'opacity-0' : 'opacity-100'}`}>
+          {children}
+        </span>
+      </button>
+    </div>
   );
 }

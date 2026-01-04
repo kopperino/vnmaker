@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { FancyButton } from './FancyButton';
 
 interface NavigationProps {
@@ -10,7 +11,7 @@ interface NavigationProps {
   hasNext: boolean;
 }
 
-export function Navigation({
+export const Navigation = memo(function Navigation({
   currentScene,
   totalScenes,
   onPrevious,
@@ -20,7 +21,13 @@ export function Navigation({
   hasNext,
 }: NavigationProps) {
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-black/90 backdrop-blur-xl border-t border-white/10 p-3 md:p-4 z-50 shadow-2xl">
+    <nav
+      className="fixed bottom-0 left-0 right-0 bg-black/90 backdrop-blur-xl border-t border-white/10 p-3 md:p-4 z-50 shadow-2xl pb-safe-bottom"
+      aria-label="Story navigation"
+    >
+      <span className="sr-only">
+        Use left and right arrow keys to navigate between scenes. Currently viewing scene {currentScene + 1} of {totalScenes}.
+      </span>
       <div className="max-w-6xl mx-auto">
         {/* Main navigation */}
         <div className="flex items-center justify-between gap-2 md:gap-4 mb-2 md:mb-3">
@@ -104,12 +111,13 @@ export function Navigation({
         <div className="text-center">
           <button
             onClick={onNewStory}
-            className="text-xs md:text-sm text-white/60 hover:text-white transition-colors duration-200 hover:underline"
+            className="text-xs md:text-sm text-white/60 hover:text-white transition-colors duration-200 hover:underline min-h-[44px] px-4"
+            aria-label="Create a new story"
           >
             ✨ Create New Story
           </button>
         </div>
       </div>
-    </div>
+    </nav>
   );
-}
+});

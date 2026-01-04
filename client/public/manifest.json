@@ -1,0 +1,19 @@
+{
+  "name": "vnmaker - AI Visual Novel Generator",
+  "short_name": "vnmaker",
+  "description": "Create stunning AI-powered visual novels with beautiful illustrations in minutes",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1e1b4b",
+  "theme_color": "#6b21a8",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/vite.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["entertainment", "games"]
+}

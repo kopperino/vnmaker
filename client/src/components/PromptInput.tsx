@@ -1,8 +1,49 @@
 import { useState } from 'react';
 import { FancyButton } from './FancyButton';
+import { ParticleBackground } from './ParticleBackground';
+
+// Art style options with icons
+const ART_STYLES = [
+  { id: 'anime', label: 'Anime', icon: '🎨' },
+  { id: 'manga', label: 'Manga', icon: '📖' },
+  { id: 'webtoon', label: 'Webtoon', icon: '📱' },
+  { id: 'watercolor', label: 'Watercolor', icon: '🖌️' },
+  { id: 'realistic', label: 'Realistic', icon: '🎭' },
+  { id: 'chibi', label: 'Chibi', icon: '🌸' },
+];
+
+// Genre options
+const GENRES = [
+  { id: 'romance', label: 'Romance', emoji: '💕' },
+  { id: 'fantasy', label: 'Fantasy', emoji: '🧙' },
+  { id: 'scifi', label: 'Sci-Fi', emoji: '🚀' },
+  { id: 'mystery', label: 'Mystery', emoji: '🔍' },
+  { id: 'horror', label: 'Horror', emoji: '👻' },
+  { id: 'adventure', label: 'Adventure', emoji: '⚔️' },
+  { id: 'sliceoflife', label: 'Slice of Life', emoji: '☕' },
+  { id: 'comedy', label: 'Comedy', emoji: '😄' },
+];
+
+// Mood options
+const MOODS = [
+  { id: 'lighthearted', label: 'Light', emoji: '☀️' },
+  { id: 'dramatic', label: 'Dramatic', emoji: '🎭' },
+  { id: 'mysterious', label: 'Mysterious', emoji: '🌙' },
+  { id: 'dark', label: 'Dark', emoji: '🖤' },
+  { id: 'romantic', label: 'Romantic', emoji: '💗' },
+  { id: 'action', label: 'Action', emoji: '⚡' },
+];
+
+export interface StoryOptions {
+  prompt: string;
+  sceneCount: number;
+  artStyle: string;
+  genre: string;
+  mood: string;
+}
 
 interface PromptInputProps {
-  onSubmit: (prompt: string, sceneCount: number) => void;
+  onSubmit: (options: StoryOptions) => void;
   isLoading?: boolean;
 }
 
@@ -17,82 +58,92 @@ const EXAMPLE_PROMPTS = [
 export function PromptInput({ onSubmit, isLoading = false }: PromptInputProps) {
   const [prompt, setPrompt] = useState('');
   const [sceneCount, setSceneCount] = useState(5);
-  const [showExamples, setShowExamples] = useState(false);
+  const [artStyle, setArtStyle] = useState('anime');
+  const [genre, setGenre] = useState('fantasy');
+  const [mood, setMood] = useState('dramatic');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (prompt.trim().length >= 10) {
-      onSubmit(prompt.trim(), sceneCount);
+      onSubmit({
+        prompt: prompt.trim(),
+        sceneCount,
+        artStyle,
+        genre,
+        mood,
+      });
     }
   };
 
   const useExample = (example: string) => {
     setPrompt(example);
-    setShowExamples(false);
   };
 
   const isValid = prompt.trim().length >= 10 && prompt.trim().length <= 1000;
 
   return (
-    <div className="min-h-screen h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 relative overflow-hidden">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden">
+    <div className="h-full flex items-start justify-center p-4 bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 relative overflow-y-auto custom-scrollbar">
+      {/* Particle background */}
+      <ParticleBackground />
+
+      {/* Animated background blobs */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute w-96 h-96 -top-48 -left-48 bg-purple-500/20 rounded-full blur-3xl animate-pulse"></div>
         <div className="absolute w-96 h-96 top-1/2 left-1/2 bg-pink-500/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
         <div className="absolute w-96 h-96 -bottom-48 -right-48 bg-indigo-500/20 rounded-full blur-3xl animate-pulse delay-2000"></div>
       </div>
 
-      <div className="relative z-10 w-full max-w-3xl h-full flex flex-col justify-center py-8 overflow-y-auto custom-scrollbar">
-        {/* Header */}
-        <div className="text-center mb-6 lg:mb-8 animate-fade-in flex-shrink-0">
-          <div className="inline-block mb-4">
-            <div className="w-20 h-20 mx-auto bg-gradient-to-br from-purple-400 to-pink-400 rounded-2xl flex items-center justify-center shadow-2xl transform hover:scale-110 transition-transform">
-              <svg className="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-              </svg>
-            </div>
-          </div>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-3 lg:mb-4 bg-gradient-to-r from-purple-200 via-pink-200 to-purple-200 bg-clip-text text-transparent">
-            Visual Novel Generator
+      <div className="relative z-10 w-full max-w-3xl py-6">
+        {/* Header with branding */}
+        <div className="text-center mb-6 animate-fade-in">
+          <h1 className="text-4xl sm:text-5xl font-bold mb-2">
+            <span className="bg-gradient-to-r from-purple-300 via-pink-300 to-purple-300 bg-clip-text text-transparent">vn</span>
+            <span className="text-white">maker</span>
           </h1>
-          <p className="text-gray-300 text-lg sm:text-xl max-w-2xl mx-auto">
-            Create your own AI-powered visual novel with stunning anime-style illustrations
+          <p className="text-gray-400 text-sm mb-4">
+            Create stunning visual novels with AI in minutes
           </p>
-          <div className="flex items-center justify-center gap-4 mt-4 text-sm text-gray-400">
-            <span className="flex items-center gap-1">
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-              </svg>
-              2K Quality Images
+
+          {/* Feature highlights */}
+          <div className="flex flex-wrap justify-center gap-3 text-xs">
+            <span className="px-3 py-1 bg-white/10 rounded-full text-gray-300">
+              2K HD Images
             </span>
-            <span className="flex items-center gap-1">
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
+            <span className="px-3 py-1 bg-white/10 rounded-full text-gray-300">
               Character Consistency
+            </span>
+            <span className="px-3 py-1 bg-white/10 rounded-full text-gray-300">
+              6 Art Styles
+            </span>
+            <span className="px-3 py-1 bg-white/10 rounded-full text-gray-300">
+              No Design Skills Needed
             </span>
           </div>
         </div>
 
         {/* Main form card */}
-        <div className="bg-black/20 backdrop-blur-xl rounded-3xl p-6 sm:p-8 lg:p-10 shadow-2xl border border-white/10 animate-fade-in-delay flex-shrink-0">
-          <form onSubmit={handleSubmit} className="space-y-6 lg:space-y-8">
+        <div className="bg-black/20 backdrop-blur-xl rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/10 animate-fade-in-delay">
+          <form onSubmit={handleSubmit} className="space-y-6">
             {/* Prompt input */}
             <div>
               <label htmlFor="prompt" className="block text-sm font-semibold text-purple-200 mb-3">
                 Describe Your Story
               </label>
+              <span id="prompt-description" className="sr-only">
+                Enter a story prompt between 10 and 1000 characters. Describe the setting, characters, or plot you want for your visual novel.
+              </span>
               <textarea
                 id="prompt"
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 placeholder="Example: A brave knight embarks on a quest to save a kingdom from an ancient dragon..."
-                className="w-full h-28 lg:h-36 px-5 py-4 bg-white/5 border-2 border-white/10 focus:border-purple-400 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 resize-none transition-all custom-scrollbar"
+                className="w-full h-24 px-5 py-4 bg-white/5 border-2 border-white/10 focus:border-purple-400 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 resize-none transition-all custom-scrollbar"
                 maxLength={1000}
                 aria-label="Story description"
+                aria-describedby="prompt-description"
                 aria-invalid={!isValid && prompt.length > 0}
               />
-              <div className="mt-3 flex justify-between text-sm">
+              <div className="mt-2 flex justify-between text-sm">
                 <span className={`font-medium ${isValid ? 'text-green-400' : 'text-gray-500'}`}>
                   {isValid ? '✓ Ready to generate' : 'Minimum 10 characters required'}
                 </span>
@@ -102,57 +153,129 @@ export function PromptInput({ onSubmit, isLoading = false }: PromptInputProps) {
               </div>
             </div>
 
-            {/* Scene count slider */}
-            <div>
-              <label htmlFor="sceneCount" className="block text-sm font-semibold text-purple-200 mb-3">
-                Number of Scenes: <span className="text-pink-300">{sceneCount}</span>
-              </label>
-              <input
-                id="sceneCount"
-                type="range"
-                min="3"
-                max="10"
-                value={sceneCount}
-                onChange={(e) => setSceneCount(parseInt(e.target.value))}
-                className="w-full h-3 bg-white/10 rounded-lg appearance-none cursor-pointer"
-                style={{
-                  background: `linear-gradient(to right, rgb(168 85 247) 0%, rgb(236 72 153) ${((sceneCount - 3) / 7) * 100}%, rgba(255,255,255,0.1) ${((sceneCount - 3) / 7) * 100}%, rgba(255,255,255,0.1) 100%)`
-                }}
-              />
-              <div className="flex justify-between text-xs text-gray-400 mt-2">
-                <span>Shorter (3)</span>
-                <span>Longer (10)</span>
-              </div>
-            </div>
-
-            {/* Example prompts */}
-            <div>
-              <button
-                type="button"
-                onClick={() => setShowExamples(!showExamples)}
-                className="flex items-center gap-2 text-sm text-purple-300 hover:text-purple-200 transition-colors font-medium"
-              >
-                <svg className={`w-4 h-4 transition-transform ${showExamples ? 'rotate-90' : ''}`} fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-                </svg>
-                {showExamples ? 'Hide' : 'Show'} example prompts
-              </button>
-
-              {showExamples && (
-                <div className="mt-4 space-y-2 animate-slide-down">
-                  {EXAMPLE_PROMPTS.map((example, index) => (
+            {/* Style Options - Two rows */}
+            <div className="space-y-4">
+              {/* Art Style - Full width, horizontal */}
+              <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+                <label className="block text-xs font-semibold text-purple-300 mb-3 uppercase tracking-wide">
+                  Art Style
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {ART_STYLES.map((style) => (
                     <button
-                      key={index}
+                      key={style.id}
                       type="button"
-                      onClick={() => useExample(example)}
-                      className="w-full text-left p-4 bg-white/5 hover:bg-white/10 rounded-xl text-sm text-gray-300 hover:text-white transition-all border border-white/5 hover:border-purple-400/50 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400"
-                      aria-label={`Use example prompt: ${example}`}
+                      onClick={() => setArtStyle(style.id)}
+                      className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
+                        artStyle === style.id
+                          ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
+                          : 'bg-white/5 text-gray-300 hover:bg-white/10'
+                      }`}
+                      aria-pressed={artStyle === style.id}
                     >
-                      <span className="opacity-50 group-hover:opacity-100">💡</span> {example}
+                      <span>{style.icon}</span>
+                      <span>{style.label}</span>
                     </button>
                   ))}
                 </div>
-              )}
+              </div>
+
+              {/* Genre and Mood side by side */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Genre */}
+                <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+                  <label className="block text-xs font-semibold text-purple-300 mb-3 uppercase tracking-wide">
+                    Genre
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {GENRES.map((g) => (
+                      <button
+                        key={g.id}
+                        type="button"
+                        onClick={() => setGenre(g.id)}
+                        className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 ${
+                          genre === g.id
+                            ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
+                            : 'bg-white/5 text-gray-300 hover:bg-white/10'
+                        }`}
+                        aria-pressed={genre === g.id}
+                      >
+                        <span>{g.emoji}</span>
+                        <span>{g.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Mood */}
+                <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+                  <label className="block text-xs font-semibold text-purple-300 mb-3 uppercase tracking-wide">
+                    Mood
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    {MOODS.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setMood(m.id)}
+                        className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 ${
+                          mood === m.id
+                            ? 'bg-purple-600 text-white shadow-lg shadow-purple-500/30'
+                            : 'bg-white/5 text-gray-300 hover:bg-white/10'
+                        }`}
+                        aria-pressed={mood === m.id}
+                      >
+                        <span>{m.emoji}</span>
+                        <span>{m.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Scene count and examples in a row */}
+            <div className="flex flex-col sm:flex-row gap-4">
+              {/* Scene count slider */}
+              <div className="flex-1 bg-white/5 rounded-xl p-4 border border-white/10">
+                <label htmlFor="sceneCount" className="block text-xs font-semibold text-purple-300 mb-2 uppercase tracking-wide">
+                  Scenes: <span className="text-pink-400">{sceneCount}</span>
+                </label>
+                <input
+                  id="sceneCount"
+                  type="range"
+                  min="3"
+                  max="10"
+                  value={sceneCount}
+                  onChange={(e) => setSceneCount(parseInt(e.target.value))}
+                  aria-label={`Number of scenes: ${sceneCount}`}
+                  aria-valuenow={sceneCount}
+                  aria-valuemin={3}
+                  aria-valuemax={10}
+                  className="w-full h-2 bg-white/10 rounded-lg appearance-none cursor-pointer"
+                  style={{
+                    background: `linear-gradient(to right, rgb(168 85 247) 0%, rgb(236 72 153) ${((sceneCount - 3) / 7) * 100}%, rgba(255,255,255,0.1) ${((sceneCount - 3) / 7) * 100}%, rgba(255,255,255,0.1) 100%)`
+                  }}
+                />
+                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                  <span>3</span>
+                  <span>10</span>
+                </div>
+              </div>
+
+              {/* Quick examples */}
+              <div className="flex-1 bg-white/5 rounded-xl p-4 border border-white/10">
+                <label className="block text-xs font-semibold text-purple-300 mb-2 uppercase tracking-wide">
+                  Need inspiration?
+                </label>
+                <button
+                  type="button"
+                  onClick={() => useExample(EXAMPLE_PROMPTS[Math.floor(Math.random() * EXAMPLE_PROMPTS.length)])}
+                  className="w-full px-3 py-2 bg-white/5 hover:bg-white/10 rounded-lg text-sm text-gray-300 hover:text-white transition-all border border-white/10 hover:border-purple-400/30"
+                >
+                  <span className="mr-1">💡</span> Random example
+                </button>
+              </div>
             </div>
 
             {/* Submit button */}
@@ -168,50 +291,11 @@ export function PromptInput({ onSubmit, isLoading = false }: PromptInputProps) {
             </FancyButton>
           </form>
 
-          <p className="mt-6 text-xs text-center text-gray-400">
-            <span className="inline-flex items-center gap-1">
-              <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-              </svg>
-              Generation takes 2-5 minutes
-            </span>
-            {' • '}
-            <span>Powered by Google Gemini 3 Pro</span>
+          <p className="mt-4 text-xs text-center text-gray-500">
+            Generation takes 2-5 minutes • Free to use • Powered by AI
           </p>
         </div>
       </div>
-
-      <style>{`
-        @keyframes slide-down {
-          from {
-            opacity: 0;
-            transform: translateY(-10px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        .animate-slide-down {
-          animation: slide-down 0.3s ease-out;
-        }
-        .animate-fade-in {
-          animation: fade-in 0.8s ease-out;
-        }
-        .animate-fade-in-delay {
-          animation: fade-in 0.8s ease-out 0.3s both;
-        }
-        .delay-1000 {
-          animation-delay: 1s;
-        }
-        .delay-2000 {
-          animation-delay: 2s;
-        }
-        @keyframes fade-in {
-          from { opacity: 0; transform: translateY(20px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
     </div>
   );
 }

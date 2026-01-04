@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import type { Story, Scene, GenerationStatus } from '../types/story';
+import type { StoryOptions } from '../components/PromptInput';
 import { generateStory as apiGenerateStory, base64ToBlobUrl, cleanupBlobUrls } from '../utils/api';
 
 export function useStoryGenerator() {
@@ -20,34 +21,32 @@ export function useStoryGenerator() {
     };
   }, [story]);
 
-  const generateStory = async (prompt: string, sceneCount: number = 5) => {
+  const generateStory = async (options: StoryOptions) => {
     try {
       setStatus('generating-story');
       setError(null);
       setProgress(0);
 
-      // Simulate progress during story generation (0-40%)
-      const storyProgressInterval = setInterval(() => {
+      // Simulate progress during entire generation (0-95%)
+      // The API handles both story and images, so we simulate the full process
+      const progressInterval = setInterval(() => {
         setProgress(prev => {
-          if (prev < 35) return prev + 1;
-          return prev;
+          // Slow down progress as it approaches 95% to avoid hitting 100% before completion
+          const increment = prev < 30 ? 2 : prev < 60 ? 1.5 : prev < 80 ? 1 : 0.5;
+          return Math.min(prev + increment, 95);
         });
-      }, 800);
+      }, 2000); // Update every 2 seconds
 
-      // Call API to generate story
-      const response = await apiGenerateStory(prompt, sceneCount);
-      clearInterval(storyProgressInterval);
+      // Update status to generating images after initial progress
+      const statusUpdateTimeout = setTimeout(() => {
+        setStatus('generating-images');
+      }, 15000); // Switch to "generating images" after 15 seconds
 
-      setStatus('generating-images');
-      setProgress(40);
+      // Call API to generate story (this handles both story and image generation)
+      const response = await apiGenerateStory(options);
 
-      // Simulate progress during image generation (40-95%)
-      const imageProgressInterval = setInterval(() => {
-        setProgress(prev => {
-          if (prev < 90) return prev + 2;
-          return prev;
-        });
-      }, 1000);
+      clearInterval(progressInterval);
+      clearTimeout(statusUpdateTimeout);
 
       // Convert base64 images to Blob URLs
       const scenes: Scene[] = response.scenes.map((sceneData) => {
@@ -65,12 +64,10 @@ export function useStoryGenerator() {
         };
       });
 
-      clearInterval(imageProgressInterval);
-
       const newStory: Story = {
         id: `story-${Date.now()}`,
         title: response.title,
-        prompt,
+        prompt: options.prompt,
         scenes,
         createdAt: new Date(),
       };

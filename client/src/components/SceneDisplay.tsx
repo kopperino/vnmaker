@@ -1,12 +1,12 @@
 import type { Scene } from '../types/story';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, memo } from 'react';
 
 interface SceneDisplayProps {
   scene: Scene;
   storyTitle: string;
 }
 
-export function SceneDisplay({ scene, storyTitle }: SceneDisplayProps) {
+export const SceneDisplay = memo(function SceneDisplay({ scene, storyTitle }: SceneDisplayProps) {
   const [imageLoaded, setImageLoaded] = useState(false);
 
   useEffect(() => {
@@ -24,7 +24,7 @@ export function SceneDisplay({ scene, storyTitle }: SceneDisplayProps) {
       <div className="flex flex-col md:flex-row min-h-[calc(100vh-8rem)] md:min-h-[calc(100vh-9rem)]">
 
         {/* Image Section */}
-        <div className="relative w-full md:w-3/5 h-[40vh] md:h-auto md:min-h-full">
+        <div className="relative w-full md:w-3/5 h-[50vh] md:h-auto md:min-h-full overflow-hidden">
           {scene.imageUrl ? (
             <>
               <div
@@ -36,6 +36,8 @@ export function SceneDisplay({ scene, storyTitle }: SceneDisplayProps) {
                   src={scene.imageUrl}
                   alt={`Scene ${scene.sceneNumber}`}
                   className="w-full h-full object-cover"
+                  loading="lazy"
+                  decoding="async"
                 />
               </div>
               {!imageLoaded && (
@@ -103,4 +105,4 @@ export function SceneDisplay({ scene, storyTitle }: SceneDisplayProps) {
       </div>
     </div>
   );
-}
+});

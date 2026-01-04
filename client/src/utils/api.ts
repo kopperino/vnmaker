@@ -1,8 +1,13 @@
+import type { StoryOptions } from '../components/PromptInput';
+
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
 interface GenerateStoryRequest {
   prompt: string;
   sceneCount?: number;
+  artStyle?: string;
+  genre?: string;
+  mood?: string;
 }
 
 interface SceneData {
@@ -25,12 +30,14 @@ interface GenerateStoryResponse {
  * Generate a visual novel story
  */
 export async function generateStory(
-  prompt: string,
-  sceneCount: number = 5
+  options: StoryOptions
 ): Promise<{ title: string; scenes: SceneData[] }> {
   const requestBody: GenerateStoryRequest = {
-    prompt,
-    sceneCount,
+    prompt: options.prompt,
+    sceneCount: options.sceneCount,
+    artStyle: options.artStyle,
+    genre: options.genre,
+    mood: options.mood,
   };
 
   try {

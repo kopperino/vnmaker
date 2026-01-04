@@ -10,7 +10,7 @@ const router = Router();
  */
 router.post('/generate', async (req: Request, res: Response) => {
   try {
-    const { prompt, sceneCount = 5 }: GenerateStoryRequest = req.body;
+    const { prompt, sceneCount = 5, artStyle = 'anime', genre = 'fantasy', mood = 'dramatic' }: GenerateStoryRequest = req.body;
 
     // Validation
     if (!prompt || typeof prompt !== 'string') {
@@ -46,9 +46,10 @@ router.post('/generate', async (req: Request, res: Response) => {
     }
 
     console.log(`Generating story for prompt: "${prompt.substring(0, 50)}..."`);
+    console.log(`Options: artStyle=${artStyle}, genre=${genre}, mood=${mood}, sceneCount=${sceneCount}`);
 
     // Generate story
-    const story = await generateStory(prompt, sceneCount);
+    const story = await generateStory(prompt, sceneCount, { artStyle, genre, mood });
 
     const response: GenerateStoryResponse = {
       success: true,

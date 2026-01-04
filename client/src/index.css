@@ -3,22 +3,47 @@
 @tailwind utilities;
 
 @layer base {
+  /* Allow body scrolling for pages with content overflow */
+  html, body {
+    @apply overflow-y-auto overflow-x-hidden;
+    min-height: 100%;
+  }
+
   body {
     @apply bg-gray-900 text-white;
+  }
+
+  #root {
+    min-height: 100%;
+  }
+
+  /* Custom scrollbar for body */
+  html::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  html::-webkit-scrollbar-track {
+    @apply bg-gray-800;
+  }
+
+  html::-webkit-scrollbar-thumb {
+    @apply bg-gradient-to-b from-purple-600 to-pink-600 rounded-full;
+  }
+
+  html::-webkit-scrollbar-thumb:hover {
+    @apply from-purple-500 to-pink-500;
   }
 
   /* iOS safe area support */
   @supports (padding: env(safe-area-inset-top)) {
     body {
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
       padding-left: env(safe-area-inset-left);
       padding-right: env(safe-area-inset-right);
     }
   }
 
-  /* Smooth scrolling */
-  html {
+  /* Smooth scrolling for internal scroll containers */
+  * {
     scroll-behavior: smooth;
   }
 
